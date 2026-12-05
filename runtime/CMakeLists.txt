@@ -25,6 +25,11 @@ target_include_directories(lua PUBLIC ${TP}/lua)
 
 add_library(minhook STATIC ${TP}/minhook/src/buffer.c ${TP}/minhook/src/hook.c ${TP}/minhook/src/trampoline.c
             ${TP}/minhook/src/hde/hde64.c)
+# Cross-compile (clang-cl + xwin) only: the xwin CRT lacks __movsb, which MinHook's
+# trampoline.c uses. MSVC's CRT supplies it, so the shim is Clang-only.
+if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+    target_sources(minhook PRIVATE xwin_shim.c)
+endif()
 target_include_directories(minhook PUBLIC ${TP}/minhook/include)
 
 # Vulkan headers only: no vulkan-1.lib. A layer must call down its chain, never the loader's exports.
